@@ -96,8 +96,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="NUOX: Null-space optimization for neural networks" class="md-header__button md-logo" aria-label="NUOX: Null-space optimization for neural networks" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <img src="../assets/nuox-logo.png" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -232,8 +231,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="NUOX: Null-space optimization for neural networks" class="md-nav__button md-logo" aria-label="NUOX: Null-space optimization for neural networks" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <img src="../assets/nuox-logo.png" alt="logo">
 
     </a>
     NUOX: Null-space optimization for neural networks
@@ -390,9 +388,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choose-a-least-squares-solver" class="md-nav__link">
+  <a href="#optional-solver-tuning" class="md-nav__link">
     <span class="md-ellipsis">
-      Choose a least-squares solver
+      Optional solver tuning
     </span>
   </a>
   
@@ -544,9 +542,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choose-a-least-squares-solver" class="md-nav__link">
+  <a href="#optional-solver-tuning" class="md-nav__link">
     <span class="md-ellipsis">
-      Choose a least-squares solver
+      Optional solver tuning
     </span>
   </a>
   
@@ -637,15 +635,20 @@
 \]</div>
 <p>If the linearized correction is feasible, <span class="arithmatex">\(J\Delta\theta=-\eta\gamma c\)</span>. For an affine constraint this reduces the residual by a factor <span class="arithmatex">\(1-\eta\gamma\)</span>. For nonlinear constraints this is a first-order relation. A rank-deficient or inconsistent system may leave an uncorrectable residual.</p>
 <p>The quick-start sets <code>gamma=0.2 / lr</code>, correcting 20% of the linearized violation per step. <code>gamma=0</code> only projects the direction and does not repair an existing violation. With a learning-rate schedule and fixed <code>gamma</code>, the correction fraction changes with the learning rate. <code>scale_gamma=True</code> additionally multiplies <code>gamma</code> by the current residual norm; leave it off for the simple fixed-fraction interpretation.</p>
-<p>Projection runs when <code>state.count &gt; wm_epochs * num_batches</code>, with the count initialized to zero. Thus <code>wm_epochs=-1, num_batches=1</code> starts immediately, while <code>wm_epochs=0</code> leaves the first update unconstrained. These arguments control a step-count threshold; NUOX does not manage epochs or batching.</p>
-<h2 id="choose-a-least-squares-solver">Choose a least-squares solver</h2>
-<p>Start with an explicit iteration budget:</p>
+<p>Projection starts on the first update by default (<code>wm_epochs=-1</code>, with a positive <code>num_batches</code>). To configure warmup, set <code>wm_epochs</code> explicitly. Projection runs when <code>state.count &gt; wm_epochs * num_batches</code>, with the count initialized to zero; <code>wm_epochs=0</code> therefore leaves the first update unconstrained. These arguments control a step-count threshold; NUOX does not manage epochs or batching.</p>
+<h2 id="optional-solver-tuning">Optional solver tuning</h2>
+<p><code>make_project_grad</code> uses <code>lstsq_lsmr()</code> by default, so no solver argument is needed. To tune tolerances or bound the number of iterations, pass a configured solver:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nuox.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">lstsq_lsmr</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">solver</span> <span class="o">=</span> <span class="n">lstsq_lsmr</span><span class="p">(</span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">btol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">64</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">projection</span> <span class="o">=</span> <span class="n">make_project_grad</span><span class="p">(</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">constraint_fn</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">num_batches</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">gamma</span><span class="o">=</span><span class="mf">0.2</span> <span class="o">/</span> <span class="n">lr</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">least_squares_solver</span><span class="o">=</span><span class="n">lstsq_lsmr</span><span class="p">(</span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">btol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">64</span><span class="p">),</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">)</span>
 </code></pre></div>
-<p><code>64</code> is a starting budget, not a universal convergence guarantee. Increase it if the linear solve is too inaccurate. <code>atol</code> and <code>btol</code> govern residual stopping criteria; <code>ctol</code> is a reciprocal condition-estimate threshold. <code>damp</code> regularizes the solve and changes the projection/correction. The current default <code>maxiter</code> is one million, so set a finite budget appropriate to your problem.</p>
-<p><code>lstsq_jnp()</code> materializes the Jacobian and is useful for small debugging problems. Normal-equation solvers are also available, but forming normal equations can worsen conditioning. Dense solvers are unsuitable for large parameter Jacobians.</p>
+<p><code>64</code> is a starting budget, not a universal convergence guarantee. Increase it if the linear solve is too inaccurate. <code>atol</code> and <code>btol</code> govern residual stopping criteria; <code>ctol</code> is a reciprocal condition-estimate threshold. <code>damp</code> regularizes the solve and changes the projection/correction. The default <code>maxiter</code> is one million; a smaller budget can limit solve time for larger problems.</p>
+<p>Alternative solvers can still be passed through <code>least_squares_solver</code>. <code>lstsq_jnp()</code> materializes the Jacobian and is useful for small debugging problems. Normal-equation solvers are also available, but forming normal equations can worsen conditioning. Dense solvers are unsuitable for large parameter Jacobians.</p>
 <p>The projection transform currently discards solver statistics. Direct solver calls return <code>(solution, stats)</code>, with LSMR statistics including <code>iteration_count</code>, <code>norm_residual</code>, <code>norm_At_residual</code>, and <code>istop</code>.</p>
 <h2 id="monitor-what-matters">Monitor what matters</h2>
 <p>Track the task loss and the residual after applying each update:</p>
