@@ -1,0 +1,21 @@
+{
+  "backend": "cpu",
+  "cpu_affinity_cores": 4,
+  "model_download_cached": true,
+  "training_updates": 500,
+  "training_seconds": 225.23300160301733,
+  "full_training_notebook_seconds": 479.5,
+  "demo_notebook_seconds": 56.1,
+  "fresh_kernel_demo_completed": true,
+  "demo_has_no_error_or_stderr_outputs": true,
+  "demo_execution_counts_sequential": true,
+  "checkpoint_original_matrix_checksum_verified": true,
+  "checkpoint_weights_unchanged_in_demo": true,
+  "all_five_greedy_comparisons_match_training": true,
+  "new_probe_generated_live": true,
+  "history_plot_rendered_inline": true,
+  "demo_notebook_code_sha256": "75d383948b55bf25089612c9bf916d7d86260fd2269d1025486cdacc4df4692c",
+  "gpu_tested": false,
+  "colab_tested": false,
+  "full_training_notebook_note": "The full training validation included the earlier 48-token free-form probe. The published demo uses a short 24-token city probe; the training mathematics and 500-update recipe are unchanged."
+}

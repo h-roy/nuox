@@ -1,5 +1,10 @@
 __pycache__/
 *.py[cod]
+
+# Reproducible tutorial environments and generated outputs.
+.venv-tutorials*/
+.runs/
+docs/generated/
 *.egg-info/
 dist/
 build/

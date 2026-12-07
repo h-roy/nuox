@@ -5,14 +5,16 @@ import json
 import os
 import re
 import unicodedata
-from importlib.metadata import version
 from functools import lru_cache
+from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
 
 os.environ.setdefault("ENABLE_DISTRIBUTED_INIT", "0")
 os.environ.setdefault("EASYDEL_AUTO", "0")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+# Keep actionable warnings/errors; omit routine distributed-initialization chatter.
+os.environ.setdefault("LOGGING_LEVEL_ED", "WARNING")
 
 import easydel as ed
 import jax

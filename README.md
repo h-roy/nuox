@@ -96,17 +96,25 @@ Constraint enforcement is numerical. For nonlinear constraints, residuals depend
 
 ## Tutorials
 
-Three notebooks demonstrate the same workflow across different learning problems:
+Start with the [beginner notebook](tutorials/beginner.ipynb), then explore the
+advanced examples in demo mode. Read the executed notebooks on the
+[tutorials site](https://h-roy.github.io/nuox/tutorials/), or run them in Colab:
 
-| Tutorial | Learning objective | Constraint |
+| Tutorial | What to try | Run |
 | --- | --- | --- |
-| [PINNs](tutorials/pinns/pinns.ipynb) | Fit a solution to a differential equation | Enforce the initial condition at selected points. |
-| [One-step flow matching](tutorials/flow_matching/smile.ipynb) | Distil a flow model into a one-step generator | Preserve selected instantaneous teacher velocities. |
-| [LLM editing](tutorials/llm_editing/llm_editing.ipynb) | Teach a language model an edited fact | Restrict changes to an editable weight matrix using an orthogonal preservation constraint. |
+| [Beginner](tutorials/beginner.ipynb) | Train a tiny constrained fit on CPU. | [Colab](https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/beginner.ipynb) |
+| [Flow matching](tutorials/flow_matching/smile.ipynb) | Generate samples with saved teacher/student weights. | [Colab](https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/flow_matching/smile.ipynb) |
+| [Simple PINN](tutorials/pinns_simple/pinns_simple.ipynb) | Inspect a small constrained PDE model. | [Colab](https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/pinns_simple/pinns_simple.ipynb) |
+| [Original PINN](tutorials/pinns/pinns.ipynb) | Explore the more advanced PDE experiment. | [Colab](https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/pinns/pinns.ipynb) |
+| [LLM editing](tutorials/llm_editing/llm_editing.ipynb) | Load the saved edit and ask new questions live. | [Colab](https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/llm_editing/llm_editing.ipynb) |
 
-Each notebook introduces the problem, defines the loss and constraint, constructs the NUOX optimizer, and visualizes the outcome. The flow tutorial compares ordinary flow matching with NUOX distillation at one and a few generation steps.
+Each notebook keeps the loss, constraint, and NUOX optimizer visible. Advanced
+notebooks default to `MODE="demo"`; set `MODE="train"` to train from scratch.
+The LLM demo still loads the real model (about 1 GB on first download), so its
+new answers are generated live.
 
-Keep each notebook with its companion Python and data files. Follow its setup cell when running in VS Code or Colab; GPU execution requires a GPU-backed notebook kernel.
+Follow the [local Jupyter/VS Code setup](tutorials/README.md) to create a clean
+kernel. Colab setup retrieves the complete versioned tutorial automatically.
 
 ## Documentation and development
 

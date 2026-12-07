@@ -23,11 +23,21 @@ nav:
   - Home: index.md
   - Quick-start: quickstart.md
   - User guide: guide.md
-  - Tutorials: tutorials.md
+  - Tutorials:
+      - Overview and setup: tutorials.md
+      - Beginner: generated/beginner.md
+      - Flow matching: generated/flow-matching.md
+      - Simple PINN: generated/pinns-simple.md
+      - Original PINN: generated/pinns.md
+      - Compare PINN versions: generated/pinn-comparison.md
+      - LLM editing: generated/llm-editing.md
   - API reference: api.md
   - Testing: testing.md
 
 # Extensions
+hooks:
+  - scripts/render_tutorials.py
+
 markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true

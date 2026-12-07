@@ -13,6 +13,36 @@ python -m mkdocs build --strict
 
 The import should point to the inner `nuox/__init__.py`. The minimal example should reach approximately `[-0.6667, 0.3333, 1.3333]` with constraint error below `1e-5`. Tests must pass, and the strict documentation build must exit successfully. These checks do not require the large tutorials or model downloads.
 
+## Tutorial execution and publication
+
+Use the [dedicated tutorial environments](tutorials.md#run-locally), rather than
+an existing kernel containing unrelated GPU plugins. Execute each notebook in a
+fresh kernel with the matching interpreter:
+
+```bash
+.venv-tutorials/bin/python scripts/run_notebook.py tutorials/beginner.ipynb
+.venv-tutorials/bin/python scripts/run_notebook.py tutorials/flow_matching/smile.ipynb
+.venv-tutorials/bin/python scripts/run_notebook.py tutorials/pinns_simple/pinns_simple.ipynb
+.venv-tutorials/bin/python scripts/run_notebook.py tutorials/pinns/pinns.ipynb
+.venv-tutorials-llm/bin/python scripts/run_notebook.py tutorials/llm_editing/llm_editing.ipynb
+python scripts/check_tutorials.py
+```
+
+The runner writes outputs under `.runs/` and stops on execution errors. The
+publication check rejects saved error outputs, CUDA startup tracebacks,
+nonsequential execution counts, and damaged reference checkpoints. MkDocs
+renders the checked notebook outputs without retraining. A failed run cannot
+silently replace the published examples.
+
+To regenerate a reference, run the same command with `--mode train`, inspect the
+new checkpoint and measurements, and run demo mode against those exact weights.
+Only then update the checked-in reference and executed notebook together. Keep
+the measured provenance and numerical claims consistent. Hosted Colab and GPU
+verification must be recorded separately from local CPU execution.
+
+After committing and pushing a verified tutorial version, publish the
+documentation separately with `python -m mkdocs gh-deploy --strict`.
+
 To also execute the exact code printed in the quick-start, run:
 
 ```bash

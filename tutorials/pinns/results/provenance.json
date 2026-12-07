@@ -1,30 +1,87 @@
 {
-  "checked_utc": "2026-11-05T11:22:07.103348+00:00",
-  "device": "CPU, four cores",
-  "python": "3.12.14",
+  "created_utc": "2026-12-07T14:24:38.367188+00:00",
+  "source_revision": "ee17febcdb5744e9d366a5e7cea8091673a33a45",
+  "python": "3.12.2",
   "packages": {
     "jax": "0.8.2",
     "jaxlib": "0.8.2",
-    "optax": "0.2.8",
-    "flax": "0.12.2",
     "numpy": "2.3.5",
     "scipy": "1.17.0",
-    "nuox": "0.1.0"
+    "optax": "0.2.8",
+    "flax": "0.12.2",
+    "easydel": null,
+    "transformers": null
   },
-  "nuox_revision": "15ce4a69944a1b85bee69d8175557fe4ecd6867d",
+  "backend": "cpu",
+  "device": "TFRT_CPU_0",
+  "notebook_code_sha256": {
+    "tutorials/pinns/pinns.ipynb": "bfb46c9441ec86947c6417d9526d6256e57879e25437e3f9250fd7da1e8d52ef"
+  },
   "source_sha256": {
-    "setup_tutorial.py": "26b0d0ae9f5503e664e0bf18d2c40ca93e561da803a09a1fb8d0f982e656202d",
-    "figures.py": "5071c8c2ccc42bc2b2ad2ffd75f9a3fd7387881bb49d16ae974f7e45f214a4cd",
-    "pinn.py": "4a3f40e050a6678141e6158aae9ce9ed9b298753d4586b97c4b6a0c9676819b4",
-    "solver.py": "242cca717a103e327f477c562ec372ee91b71220f016fc90bb2559eadcf7b758"
+    "nuox/__init__.py": "dca774c4865c7469df8f8e28643e82b12c421b28115ddc1a29fadf8058546ba0",
+    "nuox/linalg.py": "972bb41c513ec483d0d192eea899d62b0c987d6c19e694921cedcfbee922b613",
+    "nuox/operators.py": "1ab3610f5e8e0ee86207e057d3f4027f40c9ff457f5a5071c52d94a82351af33",
+    "nuox/optax_nullspace.py": "8ef4bea7030c64745fe5c8350f80c94c68ff3312a7acdc4bf534fa2a7aaaf7f6",
+    "tutorials/__init__.py": "f4a8a2079bbc0c7690e4e232cd1d46c406d2ee2109b1ec4866f8d9613c10996c",
+    "tutorials/_support.py": "2fb20a8b739316b1e5237b2df52dea57b356e7babf728f237ceeeb0db1ef768a",
+    "tutorials/flow_matching/setup_tutorial.py": "144a75f324fcd42f2bec645aea48f5187eff6f1414c12c50972b26600385e6c5",
+    "tutorials/flow_matching/smile.py": "4fb1d789c4f75527a96301ab2f76ea01eb48c2b3c85cec820b19c2001008bf7f",
+    "tutorials/llm_editing/demo.py": "4103494f0f19a5a1ec6b42594224376ca8768034524f7ab95986ce09f8489d8c",
+    "tutorials/llm_editing/qwen.py": "75df6ec1469be2b814a515a7617ee806fd4448e289ad3b32bb28d2218680352f",
+    "tutorials/llm_editing/setup_tutorial.py": "fd9fa1f768054d406098e17e6449af418979d41cee748d73307a2c08ed86b99d",
+    "tutorials/minimal.py": "9d057fc9bb4ec38fb6a110205f5384e18ebb87fb015d97db05bc5ac66531b88f",
+    "tutorials/pinns/figures.py": "3ea19a14ed93c77374f9115a94cb617d019dfba8cf3353399e93d96c64db80d4",
+    "tutorials/pinns/pinn.py": "4a3f40e050a6678141e6158aae9ce9ed9b298753d4586b97c4b6a0c9676819b4",
+    "tutorials/pinns/setup_tutorial.py": "90e92bcfbf80cca904e7fb6ae06b8d8dfd1f19effc8d9ae6ba1be4398104aa7e",
+    "tutorials/pinns/solver.py": "e561ba83689ce8394d06d2157676dfc3b4fbb1e5b197350c259980749a976473",
+    "tutorials/pinns_simple/simple.py": "710a257e09199ec7ce2e5218af0b8a4eb7fd40c10b5be0b4038ad1ef811bd39c",
+    "tutorials/vectorize_model_demo.py": "00cc4557a7261c7692e7903721b1e16a6dfb4e9a7f14239e2fb3bc30a0872774"
   },
-  "initial_weights_sha256": "b4967199ddc0c484a8f017c78ca1927ccc27e7674f6516ab0e18b9a880af0243",
-  "training_uses_saved_checkpoints": false,
-  "total_notebook_seconds": 458.7312184049988,
-  "training_time_includes_compilation": true,
-  "gpu_hardware_tested": false,
-  "refinement_updates": 30,
-  "refinement_seconds": 53.03863079199982,
-  "verification": "Original curriculum and baseline executed from scratch; added refinement and updated evaluation/plotting verified from the original NUOX endpoint.",
-  "total_cpu_stage_seconds": 511.7698491969986
+  "tutorial": "pinns",
+  "beta": 30,
+  "widths": [
+    2,
+    50,
+    50,
+    50,
+    50,
+    1
+  ],
+  "refinement_steps": 30,
+  "recipe": "gauss-newton-v2",
+  "training_seconds": {
+    "NUOX": 368.03787776100216,
+    "Penalty PINN": 144.56130905001191
+  },
+  "metrics": {
+    "Penalty PINN": {
+      "rmse": 0.00041130324867276176,
+      "relative_l2": 0.0005816678553993314,
+      "pde_rms": 0.00033756254155137765,
+      "ic_rms": 0.00019538230173002838,
+      "ic_max": 0.0007947854477339367,
+      "periodic_rms": 0.00021515705613773858,
+      "training_constraint_max": 0.0007191112910903963,
+      "independent_constraint_max": 0.0007947854477339367,
+      "training_seconds": 144.56130905001191,
+      "accepted_updates": 330,
+      "attempted_updates": 330
+    },
+    "NUOX": {
+      "rmse": 0.00045444590954275284,
+      "relative_l2": 0.0006426805002190517,
+      "pde_rms": 0.001566795428663103,
+      "ic_rms": 1.3363787968170483e-05,
+      "ic_max": 7.561439247964495e-05,
+      "periodic_rms": 2.6867093972746152e-05,
+      "training_constraint_max": 5.7787468678238696e-05,
+      "independent_constraint_max": 9.750913556738627e-05,
+      "training_seconds": 368.03787776100216,
+      "accepted_updates": 288,
+      "attempted_updates": 288
+    }
+  },
+  "complete_training_run": true,
+  "source_worktree_dirty": true,
+  "notebook_mode": "train"
 }

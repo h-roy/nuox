@@ -1,8 +1,9 @@
 """Shared-scale figures and a small measured-results table for the notebook."""
-from pathlib import Path
 import json
-import numpy as np
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import numpy as np
 from IPython.display import Markdown
 
 COLORS = {"Penalty PINN": "#d17934", "NUOX": "#2475b0"}
@@ -108,10 +109,10 @@ def training_plot(results):
     return fig
 
 
-def save_results(results, figures, folder="results"):
-    """Save the freshly measured endpoints; training never reads this directory."""
+def save_results(results, figures, folder="results", *, metadata):
+    """Export measured endpoints, figures and their provenance as one run."""
     folder = Path(folder)
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     metrics = {}
     for name, result in results.items():
         key = "nuox" if name == "NUOX" else "pinn"
@@ -119,6 +120,14 @@ def save_results(results, figures, folder="results"):
         np.savez_compressed(folder/f"{key}.npz", params=np.asarray(result["params"]), **result["arrays"])
         (folder/f"{key}_history.json").write_text(json.dumps(result["history"], indent=2))
     (folder/"metrics.json").write_text(json.dumps(metrics, indent=2))
+    (folder/"provenance.json").write_text(json.dumps(metadata, indent=2))
+    validation = {
+        "complete_training_run": metadata.get("complete_training_run", False),
+        "finite_metrics": all(np.isfinite(value) for row in metrics.values() for value in row.values()),
+        "nuox_curriculum_updates": sum(h["phase"] < 3 for h in results["NUOX"]["history"]),
+        "penalty_attempts": len(results["Penalty PINN"]["history"]),
+    }
+    (folder/"validation.json").write_text(json.dumps(validation, indent=2))
     for name, fig in figures.items():
         fig.savefig(folder/f"{name}.png", bbox_inches="tight")
         fig.savefig(folder/f"{name}.pdf", bbox_inches="tight")

@@ -1,0 +1,15 @@
+# CPU reference environment, Python 3.11–3.13 (validated with Python 3.12).
+jax==0.8.2
+jaxlib==0.8.2
+chex==0.1.91
+optax==0.2.8
+flax==0.12.2
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.0
+threadpoolctl==3.5.0
+ipykernel==6.29.5
+ipython==9.0.2
+nbformat==5.10.4
+nbclient==0.10.2
+nbconvert==7.16.6

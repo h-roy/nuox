@@ -31,6 +31,8 @@ docs = [
   "mkdocs>=1.6",
   "mkdocs-material>=9.5",
   "mkdocstrings[python]>=0.25",
+  "nbconvert>=7.16,<8",
+  "nbformat>=5.10,<6",
 ]
 visuals = [
   "matplotlib>=3.8",

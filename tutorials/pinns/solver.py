@@ -4,13 +4,13 @@ The notebook supplies the residual, loss, constraint and actual NUOX step.
 Dense PDE Jacobians and small Gram matrices are used for Gauss–Newton;
 the NUOX constraint projection uses the package's matrix-free LSMR.
 """
-from time import perf_counter
 import warnings
+from time import perf_counter
 
 import jax
 import jax.numpy as jnp
 import numpy as np
-from scipy.linalg import eigh, cho_factor, cho_solve
+from scipy.linalg import cho_factor, cho_solve, eigh
 from scipy.stats import qmc
 from threadpoolctl import threadpool_limits
 
@@ -61,6 +61,10 @@ def train(theta, residual, loss, constraint, direction=None, refinement_steps=30
         c = constraint(p)
         return loss(p, guard, beta), jnp.mean(c[:128]**2)+jnp.mean(c[128:]**2)
 
+    guard_gradient = jax.jit(jax.grad(lambda p, beta: loss(p, guard, beta)))
+    guard_merit_gradient = jax.jit(jax.grad(
+        lambda p, beta: parts(p, beta)[0] + 10. * parts(p, beta)[1]))
+
     @jax.jit
     def linear_error(p, update):
         return constraint(p)+jax.jvp(constraint, (p,), (update,))[1]
@@ -92,6 +96,8 @@ def train(theta, residual, loss, constraint, direction=None, refinement_steps=30
                         gram = (gram+gram.T)*.5
                     old_f, old_c = (float(v) for v in parts(theta, float(beta)))
                     accepted, alpha, linear_max = False, 0., None
+                    used_guard_recovery = False
+                    recovery_kind, recovery_solver_damping = "none", 0.
                     for _ in range(trials):
                         if is_nuox:
                             update = direction(theta, g, B, ev, damping, maxiter, tol)
@@ -113,9 +119,66 @@ def train(theta, residual, loss, constraint, direction=None, refinement_steps=30
                             damping = max(floor, damping*(.7 if alpha > cutoff else 1.))
                             break
                         damping *= 10.
+                    if not accepted and is_nuox:
+                        # A minibatch direction need not descend the independent
+                        # guard objective. Recompute only its PDE gradient on the
+                        # guard; keep NUOX, the sampled geometry, and the same
+                        # strict acceptance merit. This is a bounded recovery,
+                        # never a silently skipped or non-improving update.
+                        used_guard_recovery = True
+                        recovery_kind = "guard_pde"
+                        g_guard = guard_gradient(theta, float(beta))
+                        damping = 1e-3
+                        for _ in range(3):
+                            update = direction(theta, g_guard, B, ev, damping, maxiter, tol)
+                            linear_max = float(jnp.max(jnp.abs(linear_error(theta, update))))
+                            if np.isfinite(np.asarray(update)).all():
+                                alpha = min(1., .5/max(float(jnp.linalg.norm(update)), 1e-30))
+                                for _ in range(12):
+                                    candidate = theta+alpha*update
+                                    f, c = (float(v) for v in parts(candidate, float(beta)))
+                                    if np.isfinite(f+c) and f+weight*c < old_f+weight*old_c:
+                                        theta, accepted = candidate, True
+                                        break
+                                    alpha *= .5
+                            if accepted:
+                                damping = max(1e-8, damping*(.7 if alpha > .5 else 1.))
+                                break
+                            damping *= 10.
+                    if not accepted and is_nuox:
+                        # A full feasibility correction need not descend the
+                        # fixed merit function near a constrained minimum.
+                        # A correction-free, positively damped NUOX projection
+                        # of its full gradient is a descent safeguard: A P A is
+                        # positive definite for the exact damped solve. Retain
+                        # the strict nonlinear check for finite/inexact solves.
+                        recovery_kind = "damped_guard_merit"
+                        damping = 1e-3
+                        g_merit = guard_merit_gradient(theta, float(beta))
+                        for recovery_solver_damping in (1., 10., 100.):
+                            update = direction(theta, g_merit, B, ev, damping,
+                                               maxiter, tol, recovery_solver_damping, 0.)
+                            linear_max = float(jnp.max(jnp.abs(linear_error(theta, update))))
+                            if not np.isfinite(np.asarray(update)).all():
+                                continue
+                            alpha = min(1., .5/max(float(jnp.linalg.norm(update)), 1e-30))
+                            for _ in range(16):
+                                candidate = theta+alpha*update
+                                f, c = (float(v) for v in parts(candidate, float(beta)))
+                                if np.isfinite(f+c) and f+weight*c < old_f+weight*old_c:
+                                    theta, accepted = candidate, True
+                                    break
+                                alpha *= .5
+                            if accepted:
+                                break
                     f, c = (float(v) for v in parts(theta, float(beta)))
                     history.append(dict(step=len(history)+1, phase=phase, beta=beta,
                                         pde_mse=f, condition_mse=c, accepted=accepted,
+                                        guard_recovery=used_guard_recovery,
+                                        recovery_kind=recovery_kind,
+                                        recovery_solver_damping=recovery_solver_damping,
+                                        merit_before=old_f+weight*old_c,
+                                        merit_after=f+weight*c,
                                         constraint_max=float(jnp.max(jnp.abs(constraint(theta)))),
                                         linear_max=linear_max, alpha=alpha, damping=damping,
                                         seconds=perf_counter()-start))
