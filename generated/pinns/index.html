@@ -1,0 +1,1035 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Hrittik Roy">
+      
+      
+        <link rel="canonical" href="https://h-roy.github.io/nuox/generated/pinns/">
+      
+      
+        <link rel="prev" href="../pinns-simple/">
+      
+      
+        <link rel="next" href="../pinn-comparison/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.14">
+    
+    
+      
+        <title>Original PINN - NUOX: Null-space optimization for neural networks</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.342714a4.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pinns-with-nuox-preserve-conditions-in-a-fast-moving-wave" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="NUOX: Null-space optimization for neural networks" class="md-header__button md-logo" aria-label="NUOX: Null-space optimization for neural networks" data-md-component="logo">
+      
+  <img src="../../assets/nuox-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NUOX: Null-space optimization for neural networks
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Original PINN
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/h-roy/nuox" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    h-roy/nuox
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="NUOX: Null-space optimization for neural networks" class="md-nav__button md-logo" aria-label="NUOX: Null-space optimization for neural networks" data-md-component="logo">
+      
+  <img src="../../assets/nuox-logo.png" alt="logo">
+
+    </a>
+    NUOX: Null-space optimization for neural networks
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/h-roy/nuox" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    h-roy/nuox
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Quick-start
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    User guide
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview and setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Beginner
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flow-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Flow matching
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pinns-simple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Simple PINN
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Original PINN
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Original PINN
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-set-up-and-choose-a-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Set up and choose a mode
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-the-constraint-and-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Define the constraint and loss
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-build-the-nuox-optimizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Build the NUOX optimizer
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-load-the-demo-or-train-from-scratch" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Load the demo or train from scratch
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-inspect-initial-condition-preservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Inspect initial-condition preservation
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-inspect-the-recorded-training-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Inspect the recorded training history
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-try-it-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Try it yourself
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pinn-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Compare PINN versions
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LLM editing
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    API reference
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Testing
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-set-up-and-choose-a-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Set up and choose a mode
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-the-constraint-and-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Define the constraint and loss
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-build-the-nuox-optimizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Build the NUOX optimizer
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-load-the-demo-or-train-from-scratch" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Load the demo or train from scratch
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-inspect-initial-condition-preservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Inspect initial-condition preservation
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-inspect-the-recorded-training-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Inspect the recorded training history
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-try-it-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Try it yourself
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<p><a href="https://colab.research.google.com/github/h-roy/nuox/blob/tutorials-v1/tutorials/pinns/pinns.ipynb">Open in Colab</a> · <a href="https://github.com/h-roy/nuox/blob/tutorials-v1/tutorials/pinns/pinns.ipynb">Notebook on GitHub</a> · <a href="../../tutorials/#run-locally">Run locally</a></p>
+<p>These are saved outputs from a verified run. Open the notebook to run the example yourself.</p>
+<h1 id="pinns-with-nuox-preserve-conditions-in-a-fast-moving-wave">PINNs with NUOX: preserve conditions in a fast-moving wave</h1>
+<p>Learn the periodic advection problem</p>
+<div class="arithmatex">\[u_t+\beta u_x=0,\qquad u(x,0)=\sin x,\qquad u(0,t)=u(2\pi,t),\]</div>
+<p>on <span class="arithmatex">\(x\in[0,2\pi]\)</span>, <span class="arithmatex">\(t\in[0,1]\)</span>, with final speed <span class="arithmatex">\(\beta=30\)</span>.</p>
+<p>This is the original, advanced experiment: a width-50 network, a speed curriculum, and damped Gauss–Newton geometry. For a smaller direct Adam example, see the <a href="../pinns-simple/">teaching PINN</a>.</p>
+<p><strong>Demo mode</strong> loads verified trained weights, then recomputes the solution and constraint errors. <strong>Training mode</strong> reproduces both methods from the same untrained initialization. The exact interior solution is used only in evaluation. Both modes use float64. Read the measured timings below; they include compilation and depend on hardware.</p>
+<h2 id="1-set-up-and-choose-a-mode">1. Set up and choose a mode</h2>
+<div class="highlight"><pre><span></span><code>Ready · pinns · JAX 0.8.2 · cpu · float64
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tutorials._support</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_checkpoint</span><span class="p">,</span> <span class="n">save_checkpoint</span><span class="p">,</span> <span class="n">provenance</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">MODE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;NUOX_TUTORIAL_MODE&quot;</span><span class="p">,</span> <span class="s2">&quot;demo&quot;</span><span class="p">)</span>  <span class="c1"># Change to &quot;train&quot; for the complete original experiment.</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">REFINEMENT_STEPS</span> <span class="o">=</span> <span class="mi">30</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">if</span> <span class="n">MODE</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;demo&quot;</span><span class="p">,</span> <span class="s2">&quot;train&quot;</span><span class="p">}:</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;MODE must be &#39;demo&#39; or &#39;train&#39;.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="kn">import</span><span class="w"> </span><span class="nn">optax</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nuox</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_project_grad</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nuox.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">lstsq_lsmr</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tutorials.pinns.pinn</span><span class="w"> </span><span class="kn">import</span> <span class="n">predict</span><span class="p">,</span> <span class="n">initial_parameters</span><span class="p">,</span> <span class="n">boundary_points</span><span class="p">,</span> <span class="n">prefit</span><span class="p">,</span> <span class="n">audit</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tutorials.pinns.solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">whiten</span><span class="p">,</span> <span class="n">train</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tutorials.pinns.figures</span><span class="w"> </span><span class="kn">import</span> <span class="n">metric_table</span><span class="p">,</span> <span class="n">solution_plot</span><span class="p">,</span> <span class="n">error_plot</span><span class="p">,</span> <span class="n">condition_plot</span><span class="p">,</span> <span class="n">training_plot</span><span class="p">,</span> <span class="n">save_results</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">initial</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">boundary_points</span><span class="p">()</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">theta</span> <span class="o">=</span> <span class="n">initial_parameters</span><span class="p">()</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</code></pre></div>
+<h2 id="2-define-the-constraint-and-loss">2. Define the constraint and loss</h2>
+<p>The four width-50 tanh layers have 7,851 parameters. The bundled initialization contains <strong>untrained</strong> seed-0 weights, not a trained model.</p>
+<p>Return the 128 initial-condition residuals and 100 periodic residuals as one vector. These sampled constraints are independently checked after training.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">constraint</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">ic</span> <span class="o">=</span> <span class="n">predict</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">initial</span><span class="p">)</span> <span class="o">-</span> <span class="n">values</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">periodic</span> <span class="o">=</span> <span class="n">predict</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span> <span class="o">-</span> <span class="n">predict</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">ic</span><span class="p">,</span> <span class="n">periodic</span><span class="p">])</span>
+</code></pre></div>
+<p>A Jacobian-vector product in the input direction <span class="arithmatex">\((\beta,1)\)</span> evaluates <span class="arithmatex">\(u_t+\beta u_x\)</span>. The task loss is its mean squared residual.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">residual</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">beta</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">tangent</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">beta</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]),</span> <span class="n">xy</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">predict</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">z</span><span class="p">),</span> <span class="p">(</span><span class="n">xy</span><span class="p">,),</span> <span class="p">(</span><span class="n">tangent</span><span class="p">,))[</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">beta</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">residual</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">beta</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="3-build-the-nuox-optimizer">3. Build the NUOX optimizer</h2>
+<p>For the normalized PDE residual Jacobian <span class="arithmatex">\(R\)</span>, the helper applies <span class="arithmatex">\(A=(R^\top R+\mu I)^{-1/2}\)</span> using a small Gram matrix. Give NUOX the gradient <span class="arithmatex">\(Ag\)</span> and the constraint in the same coordinates, <span class="arithmatex">\(c(\theta+Ay)\)</span>.</p>
+<p>Each local problem starts at <span class="arithmatex">\(y=0\)</span>. <code>gamma=1</code> requests the full linearized correction, followed by damping/backtracking in the training helper. The PDE Jacobian is dense; NUOX's constraint projection still uses matrix-free LSMR.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">local_constraint</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">damping</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">return</span> <span class="n">constraint</span><span class="p">(</span><span class="n">theta</span> <span class="o">+</span> <span class="n">whiten</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">damping</span><span class="p">))</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nd">@partial</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">,</span> <span class="n">static_argnames</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;maxiter&quot;</span><span class="p">])</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">nuox_direction</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="n">maxiter</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">solver_damping</span><span class="o">=</span><span class="mf">0.</span><span class="p">,</span> <span class="n">correction</span><span class="o">=</span><span class="mf">1.</span><span class="p">):</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">make_project_grad</span><span class="p">(</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>            <span class="n">local_constraint</span><span class="p">,</span> <span class="n">num_batches</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="n">correction</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>            <span class="n">least_squares_solver</span><span class="o">=</span><span class="n">lstsq_lsmr</span><span class="p">(</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>                <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span> <span class="n">btol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span> <span class="n">ctol</span><span class="o">=</span><span class="mf">0.</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="n">maxiter</span><span class="p">,</span> <span class="n">damp</span><span class="o">=</span><span class="n">solver_damping</span><span class="p">)),</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">optax</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="o">-</span><span class="mf">1.</span><span class="p">),</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">damping</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">A</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">whiten</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">damping</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">updates</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">A</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="p">{}))</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="k">return</span> <span class="n">A</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="4-load-the-demo-or-train-from-scratch">4. Load the demo or train from scratch</h2>
+<p>Both methods start from the same 5,000-step boundary-only prefit.</p>
+<ul>
+<li><strong>NUOX:</strong> 258 curriculum updates, ending at speed 30, then up to 30 documented feasibility-refinement steps.</li>
+<li><strong>Penalty PINN:</strong> the original 330-attempt Gauss–Newton recipe.</li>
+</ul>
+<p>The baseline minimizes PDE MSE + IC MSE + periodic MSE. NUOX accepts decreases in guard PDE MSE + 10 × (IC MSE + periodic MSE). The refinement accepts lower nonlinear constraint error while bounding the PDE loss. Neither method uses the analytic interior solution for training or checkpoint selection.</p>
+<p>Demo mode performs no training. Its histories describe the recorded reference run. Training mode writes a new run under <code>.runs/pinns</code> without overwriting the bundled reference.</p>
+<p>If the original search fails, bounded recovery first recomputes the PDE gradient on the guard and resets geometry damping. If that still fails, the same NUOX construction projects the <strong>full guard-merit gradient</strong> with zero correction and positive solver damping. Every accepted step must still strictly lower the original nonlinear merit; exhausted recovery raises an error. The history records which recovery was used. This safeguard changes only failed updates; the PDE, model, constraints, curriculum, and baseline remain the same.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">tutorial</span><span class="o">=</span><span class="s2">&quot;pinns&quot;</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>                <span class="n">refinement_steps</span><span class="o">=</span><span class="n">REFINEMENT_STEPS</span><span class="p">,</span> <span class="n">recipe</span><span class="o">=</span><span class="s2">&quot;gauss-newton-v2&quot;</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">if</span> <span class="n">MODE</span> <span class="o">==</span> <span class="s2">&quot;demo&quot;</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">weights</span><span class="p">,</span> <span class="n">reference</span> <span class="o">=</span> <span class="n">load_checkpoint</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;tutorials/pinns/reference&quot;</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="n">settings</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">nuox_theta</span><span class="p">,</span> <span class="n">pinn_theta</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="s2">&quot;nuox&quot;</span><span class="p">]),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="s2">&quot;penalty&quot;</span><span class="p">])</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">nuox_history</span><span class="p">,</span> <span class="n">pinn_history</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">&quot;history&quot;</span><span class="p">][</span><span class="s2">&quot;NUOX&quot;</span><span class="p">],</span> <span class="n">reference</span><span class="p">[</span><span class="s2">&quot;history&quot;</span><span class="p">][</span><span class="s2">&quot;Penalty PINN&quot;</span><span class="p">]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">nuox_seconds</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">&quot;metadata&quot;</span><span class="p">][</span><span class="s2">&quot;training_seconds&quot;</span><span class="p">][</span><span class="s2">&quot;NUOX&quot;</span><span class="p">]</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">pinn_seconds</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">&quot;metadata&quot;</span><span class="p">][</span><span class="s2">&quot;training_seconds&quot;</span><span class="p">][</span><span class="s2">&quot;Penalty PINN&quot;</span><span class="p">]</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Demo: loaded trained weights; solution and errors below are evaluated live.&quot;</span><span class="p">)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">theta0</span> <span class="o">=</span> <span class="n">prefit</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">constraint</span><span class="p">)</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">nuox_theta</span><span class="p">,</span> <span class="n">nuox_history</span><span class="p">,</span> <span class="n">nuox_seconds</span> <span class="o">=</span> <span class="n">train</span><span class="p">(</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="n">theta0</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">constraint</span><span class="p">,</span> <span class="n">nuox_direction</span><span class="p">,</span> <span class="n">refinement_steps</span><span class="o">=</span><span class="n">REFINEMENT_STEPS</span><span class="p">)</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">pinn_theta</span><span class="p">,</span> <span class="n">pinn_history</span><span class="p">,</span> <span class="n">pinn_seconds</span> <span class="o">=</span> <span class="n">train</span><span class="p">(</span><span class="n">theta0</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">constraint</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Demo: loaded trained weights; solution and errors below are evaluated live.
+</code></pre></div>
+<h2 id="5-inspect-initial-condition-preservation">5. Inspect initial-condition preservation</h2>
+<p>Evaluate the last accepted parameters on a 513-by-201 field grid and 8,192 independent locations. Task accuracy and constraint preservation are separate measurements; inspect both.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">seconds</span> <span class="ow">in</span> <span class="p">[</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="p">(</span><span class="s2">&quot;Penalty PINN&quot;</span><span class="p">,</span> <span class="n">pinn_theta</span><span class="p">,</span> <span class="n">pinn_history</span><span class="p">,</span> <span class="n">pinn_seconds</span><span class="p">),</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="p">(</span><span class="s2">&quot;NUOX&quot;</span><span class="p">,</span> <span class="n">nuox_theta</span><span class="p">,</span> <span class="n">nuox_history</span><span class="p">,</span> <span class="n">nuox_seconds</span><span class="p">),</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">]:</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">metrics</span><span class="p">,</span> <span class="n">arrays</span> <span class="o">=</span> <span class="n">audit</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">constraint</span><span class="p">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">metrics</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">training_seconds</span><span class="o">=</span><span class="n">seconds</span><span class="p">,</span> <span class="n">accepted_updates</span><span class="o">=</span><span class="nb">sum</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="s2">&quot;accepted&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">history</span><span class="p">),</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>                   <span class="n">attempted_updates</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">))</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">history</span><span class="o">=</span><span class="n">history</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">,</span> <span class="n">arrays</span><span class="o">=</span><span class="n">arrays</span><span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">display</span><span class="p">(</span><span class="n">metric_table</span><span class="p">(</span><span class="n">results</span><span class="p">))</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Penalty PINN</th>
+<th style="text-align: right;">NUOX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent IC RMS ↓</td>
+<td style="text-align: right;">0.0001953823</td>
+<td style="text-align: right;">1.336379e-05</td>
+</tr>
+<tr>
+<td>Independent IC maximum ↓</td>
+<td style="text-align: right;">0.0007947854</td>
+<td style="text-align: right;">7.561439e-05</td>
+</tr>
+<tr>
+<td>Field RMSE ↓</td>
+<td style="text-align: right;">0.0004113032</td>
+<td style="text-align: right;">0.0004544459</td>
+</tr>
+<tr>
+<td>Relative L2 ↓</td>
+<td style="text-align: right;">0.0005816679</td>
+<td style="text-align: right;">0.0006426805</td>
+</tr>
+<tr>
+<td>Independent PDE RMS ↓</td>
+<td style="text-align: right;">0.0003375625</td>
+<td style="text-align: right;">0.001566795</td>
+</tr>
+<tr>
+<td>Training seconds (with compilation)</td>
+<td style="text-align: right;">144.5613</td>
+<td style="text-align: right;">368.0379</td>
+</tr>
+<tr>
+<td>Accepted updates</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">288</td>
+</tr>
+<tr>
+<td>Attempted updates</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">288</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">figures</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;initial_condition&quot;</span><span class="p">:</span> <span class="n">condition_plot</span><span class="p">(</span><span class="n">results</span><span class="p">)}</span>
+</code></pre></div>
+<p><a href="../pinns_files/pinns_14_0.png"><img alt="png" src="../pinns_files/pinns_14_0.png" /></a></p>
+<p>The initial-condition comparison is evaluated from the current weights, including in demo mode. A small sampled residual does not establish exact feasibility throughout the domain.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">figures</span><span class="p">[</span><span class="s2">&quot;solution&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">solution_plot</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">figures</span><span class="p">[</span><span class="s2">&quot;absolute_error&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">error_plot</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre></div>
+<p><a href="../pinns_files/pinns_16_0.png"><img alt="png" src="../pinns_files/pinns_16_0.png" /></a></p>
+<p><a href="../pinns_files/pinns_16_1.png"><img alt="png" src="../pinns_files/pinns_16_1.png" /></a></p>
+<h2 id="6-inspect-the-recorded-training-history">6. Inspect the recorded training history</h2>
+<p>Loss jumps coincide with speed changes. The final correction-only stage trades some PDE accuracy for smaller constraint errors. These curves are the recorded training run when <code>MODE="demo"</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">figures</span><span class="p">[</span><span class="s2">&quot;training&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">training_plot</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">if</span> <span class="n">MODE</span> <span class="o">==</span> <span class="s2">&quot;train&quot;</span><span class="p">:</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">provenance</span><span class="p">(),</span> <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>                <span class="s2">&quot;training_seconds&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;NUOX&quot;</span><span class="p">:</span> <span class="n">nuox_seconds</span><span class="p">,</span> <span class="s2">&quot;Penalty PINN&quot;</span><span class="p">:</span> <span class="n">pinn_seconds</span><span class="p">},</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>                <span class="s2">&quot;metrics&quot;</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;metrics&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>                <span class="s2">&quot;complete_training_run&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="n">save_checkpoint</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;.runs/pinns&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;nuox&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">nuox_theta</span><span class="p">),</span> <span class="s2">&quot;penalty&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pinn_theta</span><span class="p">)},</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>                    <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span> <span class="n">history</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;NUOX&quot;</span><span class="p">:</span> <span class="n">nuox_history</span><span class="p">,</span> <span class="s2">&quot;Penalty PINN&quot;</span><span class="p">:</span> <span class="n">pinn_history</span><span class="p">})</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="n">save_results</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">figures</span><span class="p">,</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;.runs/pinns&quot;</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">)</span>
+</code></pre></div>
+<p><a href="../pinns_files/pinns_18_0.png"><img alt="png" src="../pinns_files/pinns_18_0.png" /></a></p>
+<h2 id="7-try-it-yourself">7. Try it yourself</h2>
+<ul>
+<li>Set <code>MODE="train"</code> to reproduce the complete run from untrained weights.</li>
+<li>Set <code>REFINEMENT_STEPS=0</code> in training mode to compare the endpoint before feasibility refinement.</li>
+<li>Compare the learning experience with the <a href="../pinns-simple/">small PINN tutorial</a>.</li>
+</ul>
+<p>The two PINN variants solve different wave speeds and use different training recipes. Their measured runtimes and error tables help choose a teaching example; they are not an isolated optimizer benchmark.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "../..", "features": ["content.code.annotate"], "search": "../../assets/javascripts/workers/search.d50fe291.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.13a4f30d.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

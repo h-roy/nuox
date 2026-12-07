@@ -24,4 +24,28 @@
          <loc>https://h-roy.github.io/nuox/tutorials/</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/beginner/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/flow-matching/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/llm-editing/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/pinn-comparison/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/pinns-simple/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://h-roy.github.io/nuox/generated/pinns/</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
 </urlset>
