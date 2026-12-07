@@ -4,6 +4,8 @@
 
 `make_project_grad` returns an Optax transformation. Initialize it with the optimized parameter vector and call `update(direction, state, (params, args, kwargs))`. The constraint is evaluated as `constraint_fn(params, *args, **kwargs)`.
 
+By default, it uses LSMR and projects from the first update (`wm_epochs=-1`). Pass `least_squares_solver` or `wm_epochs` only to override these defaults. `num_batches` and `gamma` remain required.
+
 ::: nuox.optax_nullspace.make_project_grad
 
 ## Model vectorization

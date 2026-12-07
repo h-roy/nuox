@@ -7,6 +7,7 @@ import jax
 import jax.numpy as jnp
 import optax
 
+from .linalg import lstsq_lsmr
 from .operators import build_constraint_ops
 
 PyTree = Any
@@ -23,10 +24,10 @@ class ProjState(NamedTuple):
 def make_project_grad(
     constraint_fn: ConstraintFn,
     *,
-    wm_epochs: int,
+    wm_epochs: int = -1,
     num_batches: int,
     gamma: float,
-    least_squares_solver: LeastSquaresSolver,
+    least_squares_solver: LeastSquaresSolver | None = None,
     scale_gamma: bool = False,
 ) -> optax.GradientTransformation:
     """Create a null-space projection transform for Optax.
@@ -34,14 +35,19 @@ def make_project_grad(
     Args:
         constraint_fn: Callable returning the constraint violation for a given set
             of parameters. Signature: ``constraint_fn(params, *model_args, **kwargs)``.
-        wm_epochs: Warmup epochs where the projection is skipped.
+        wm_epochs: Warmup epochs where the projection is skipped. Defaults to
+            ``-1``, activating projection from the first update.
         num_batches: Number of batches per epoch used to compute warmup steps.
         gamma: Rate used for the Gauss-Newton correction term.
         least_squares_solver: Callable implementing the least-squares solve.
+            Defaults to ``lstsq_lsmr()`` when omitted or ``None``.
             Must accept ``(vecmat, rhs, vecmat_args=())`` and return
             ``(solution, stats)``.
         scale_gamma: If ``True``, scale ``gamma`` by the constraint norm.
     """
+
+    if least_squares_solver is None:
+        least_squares_solver = lstsq_lsmr()
 
     ops_builder = build_constraint_ops(constraint_fn)
 

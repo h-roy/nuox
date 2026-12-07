@@ -8,7 +8,6 @@ import jax.numpy as jnp
 import optax
 
 from nuox import make_project_grad
-from nuox.linalg import lstsq_lsmr
 
 
 # 1. Define the loss and constraint residual.
@@ -24,10 +23,8 @@ def constraint_fn(params):
 lr = 0.05
 projection = make_project_grad(
     constraint_fn,
-    wm_epochs=-1,  # Activate from the first update.
     num_batches=1,
     gamma=0.2 / lr,  # Correct 20% of the linearized violation per step.
-    least_squares_solver=lstsq_lsmr(maxiter=32),
 )
 optimizer = optax.chain(projection, optax.scale(-lr))
 
@@ -54,4 +51,4 @@ The solution should be close to `[-0.6667, 0.3333, 1.3333]`, with constraint err
 
 `constraint_fn` returns a residual, not a penalty loss. `make_project_grad` defines the constrained direction; `optax.scale(-lr)` turns it into a parameter update. The extra tuple passed to `update` supplies parameters and arguments for evaluating the constraint.
 
-`wm_epochs=-1` activates projection on the first update. With the current implementation, `wm_epochs=0` skips the first update. See the [guide](guide.md) for the correction strength and warmup semantics.
+NUOX uses LSMR and applies projection from the first update by default. See the [guide](guide.md) for correction strength, optional warmup, and solver tuning.

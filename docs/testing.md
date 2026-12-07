@@ -44,4 +44,4 @@ Check `jax.devices()` in the process that actually runs training. On a cluster, 
 
 ## Constraints are not being enforced
 
-Check that projection has started (`wm_epochs=-1` starts immediately), the constraint returns residuals rather than a squared penalty, and no coordinate-wise transform follows projection. Inspect solver accuracy and the learning-rate/correction settings in the [guide](guide.md).
+Projection starts immediately by default; if you set a warmup explicitly, check that it has finished. Check that the constraint returns residuals rather than a squared penalty, and no coordinate-wise transform follows projection. Inspect solver accuracy and the learning-rate/correction settings in the [guide](guide.md).

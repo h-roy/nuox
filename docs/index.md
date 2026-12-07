@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/nuox-logo.png" alt="NUOX logo" width="400">
+</p>
+
 # NUOX: constrained learning with JAX and Optax
 
 **Define a loss. Define a constraint. Train with NUOX.**

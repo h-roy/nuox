@@ -4,6 +4,7 @@ site_author: "Hrittik Roy"
 site_url: https://h-roy.github.io/nuox/
 theme:
   name: material
+  logo: assets/nuox-logo.png
   features:
     - content.code.annotate  # Allows for code annotations
   palette:

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/nuox-logo.png" alt="NUOX logo" width="400">
+</p>
+
 # NUOX: Constrained optimisation for JAX and Optax
 
 **Define a loss. Define a constraint. Train with NUOX.**
@@ -37,7 +41,6 @@ import jax.numpy as jnp
 import optax
 
 from nuox import make_project_grad
-from nuox.linalg import lstsq_lsmr
 
 
 # 1. Define the loss and constraint residual.
@@ -53,10 +56,8 @@ def constraint_fn(params):
 lr = 0.05
 projection = make_project_grad(
     constraint_fn,
-    wm_epochs=-1,  # Activate from the first update.
     num_batches=1,
     gamma=0.2 / lr,  # Correct 20% of the linearized violation per step.
-    least_squares_solver=lstsq_lsmr(maxiter=32),
 )
 optimizer = optax.chain(projection, optax.scale(-lr))
 
@@ -80,6 +81,8 @@ print("Constraint error:", float(jnp.linalg.norm(constraint_fn(params))))
 ```
 
 The constrained optimum is approximately `[-0.6667, 0.3333, 1.3333]`, with a sum of one. The numerical constraint error should be close to floating-point precision.
+
+NUOX uses LSMR and applies projection from the first update by default. Solver tuning and warmup are optional; see the [user guide](https://h-roy.github.io/nuox/guide/).
 
 The third argument to `optimizer.update` is `(params, constraint_args, constraint_kwargs)`. Here the constraint only needs the parameters, so its extra arguments are empty. For `constraint_fn(params, inputs)`, pass `(params, (inputs,), {})`.
 

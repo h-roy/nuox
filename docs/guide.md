@@ -83,21 +83,26 @@ If the linearized correction is feasible, $J\Delta\theta=-\eta\gamma c$. For an 
 
 The quick-start sets `gamma=0.2 / lr`, correcting 20% of the linearized violation per step. `gamma=0` only projects the direction and does not repair an existing violation. With a learning-rate schedule and fixed `gamma`, the correction fraction changes with the learning rate. `scale_gamma=True` additionally multiplies `gamma` by the current residual norm; leave it off for the simple fixed-fraction interpretation.
 
-Projection runs when `state.count > wm_epochs * num_batches`, with the count initialized to zero. Thus `wm_epochs=-1, num_batches=1` starts immediately, while `wm_epochs=0` leaves the first update unconstrained. These arguments control a step-count threshold; NUOX does not manage epochs or batching.
+Projection starts on the first update by default (`wm_epochs=-1`, with a positive `num_batches`). To configure warmup, set `wm_epochs` explicitly. Projection runs when `state.count > wm_epochs * num_batches`, with the count initialized to zero; `wm_epochs=0` therefore leaves the first update unconstrained. These arguments control a step-count threshold; NUOX does not manage epochs or batching.
 
-## Choose a least-squares solver
+## Optional solver tuning
 
-Start with an explicit iteration budget:
+`make_project_grad` uses `lstsq_lsmr()` by default, so no solver argument is needed. To tune tolerances or bound the number of iterations, pass a configured solver:
 
 ```python
 from nuox.linalg import lstsq_lsmr
 
-solver = lstsq_lsmr(atol=1e-6, btol=1e-6, maxiter=64)
+projection = make_project_grad(
+    constraint_fn,
+    num_batches=1,
+    gamma=0.2 / lr,
+    least_squares_solver=lstsq_lsmr(atol=1e-6, btol=1e-6, maxiter=64),
+)
 ```
 
-`64` is a starting budget, not a universal convergence guarantee. Increase it if the linear solve is too inaccurate. `atol` and `btol` govern residual stopping criteria; `ctol` is a reciprocal condition-estimate threshold. `damp` regularizes the solve and changes the projection/correction. The current default `maxiter` is one million, so set a finite budget appropriate to your problem.
+`64` is a starting budget, not a universal convergence guarantee. Increase it if the linear solve is too inaccurate. `atol` and `btol` govern residual stopping criteria; `ctol` is a reciprocal condition-estimate threshold. `damp` regularizes the solve and changes the projection/correction. The default `maxiter` is one million; a smaller budget can limit solve time for larger problems.
 
-`lstsq_jnp()` materializes the Jacobian and is useful for small debugging problems. Normal-equation solvers are also available, but forming normal equations can worsen conditioning. Dense solvers are unsuitable for large parameter Jacobians.
+Alternative solvers can still be passed through `least_squares_solver`. `lstsq_jnp()` materializes the Jacobian and is useful for small debugging problems. Normal-equation solvers are also available, but forming normal equations can worsen conditioning. Dense solvers are unsuitable for large parameter Jacobians.
 
 The projection transform currently discards solver statistics. Direct solver calls return `(solution, stats)`, with LSMR statistics including `iteration_count`, `norm_residual`, `norm_At_residual`, and `istop`.
 

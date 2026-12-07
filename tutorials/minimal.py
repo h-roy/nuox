@@ -9,7 +9,6 @@ import jax.numpy as jnp
 import optax
 
 from nuox import make_project_grad
-from nuox.linalg import lstsq_lsmr
 
 
 # Fit three parameters, subject to their sum being one.
@@ -24,10 +23,8 @@ def constraint_fn(params):
 lr = 0.05
 projection = make_project_grad(
     constraint_fn,
-    wm_epochs=-1,  # Activate immediately with the current API.
     num_batches=1,
     gamma=0.2 / lr,  # Correct 20% of the linearized violation.
-    least_squares_solver=lstsq_lsmr(maxiter=32),
 )
 optimizer = optax.chain(projection, optax.scale(-lr))
 

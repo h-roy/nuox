@@ -17,6 +17,22 @@ def _constraint_fn(params, matrix):
     return matrix @ params
 
 
+def test_default_projection_starts_on_first_update():
+    matrix = jnp.array([[1.0, 2.0, -1.0], [0.0, 1.0, 1.0]], dtype=jnp.float32)
+    params = jnp.array([0.5, -1.0, 2.0], dtype=jnp.float32)
+    grads = jnp.array([1.0, -0.5, 0.25], dtype=jnp.float32)
+    gamma = 0.4
+
+    transform = make_project_grad(_constraint_fn, num_batches=1, gamma=gamma)
+    state = transform.init(params)
+    projected, state = transform.update(grads, state, (params, (matrix,), {}))
+
+    rhs = np.asarray(matrix @ grads - gamma * (matrix @ params))
+    expected = np.asarray(grads) - np.linalg.lstsq(np.asarray(matrix), rhs, rcond=None)[0]
+    np.testing.assert_allclose(np.asarray(projected), expected, rtol=1e-5, atol=1e-5)
+    assert state.count == 1
+
+
 def test_projection_nullspace_gamma_zero():
     matrix = jnp.array([[1.0, 2.0, -1.0], [0.0, 1.0, 1.0]], dtype=jnp.float32)
     params = jnp.array([0.5, -1.0, 2.0], dtype=jnp.float32)
